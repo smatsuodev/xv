@@ -10,4 +10,12 @@
         <ui:Button text="Cube" name="Cube" style="flex-grow: 1;"/>
         <ui:Button text="Sphere" name="Sphere" style="flex-grow: 1;"/>
     </ui:VisualElement>
+    <ui:VisualElement name="InspectorPanel" style="position: absolute; right: 0; top: 0; bottom: 50px; width: 300px; background-color: rgb(190, 190, 190); border-left-width: 1px; border-bottom-width: 1px; border-color: rgb(149, 149, 149);">    
+        <ui:VisualElement style="background-color: rgb(170, 170, 170); padding: 10px; border-bottom-width: 1px; border-color: rgb(149, 149, 149);">
+            <ui:Label text="Inspector" style="-unity-font-style: bold; font-size: 16px; color: rgb(50, 50, 50);" />
+        </ui:VisualElement>
+        <ui:VisualElement style="padding: 15px;">
+            <ui:TextField label="Name" name="NameTextField" style="font-size: 14px; -unity-text-align: middle-left;" />
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>
