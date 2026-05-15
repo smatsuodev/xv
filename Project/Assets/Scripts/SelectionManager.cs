@@ -7,6 +7,9 @@ public class SelectionManager : MonoBehaviour
     [SerializeField] private LayerMask selectableLayer;
     [SerializeField] private float dragHeight; // ドラッグ中の浮かせる高さ
 
+    // UIManagerへの参照 ---
+    [SerializeField] private UIManager uiManager;
+
     private Selectable selectedObject;
     private float dragDepth;
     private Vector3 offset;
@@ -71,6 +74,11 @@ public class SelectionManager : MonoBehaviour
                 selectedObject = null;
                 Debug.Log("選択中のオブジェクトを削除しました");
             }
+
+            if (uiManager != null)
+            {
+                uiManager.HideInspector();
+            }
         }
     }
 
@@ -89,6 +97,11 @@ public class SelectionManager : MonoBehaviour
 
         selectedObject = obj;
         selectedObject.OnSelected();
+
+        if (uiManager != null)
+        {
+            uiManager.ShowInspector(selectedObject.gameObject);
+        }
     }
 
     private void Deselect()
@@ -97,6 +110,11 @@ public class SelectionManager : MonoBehaviour
         {
             selectedObject.OnDeselected();
             selectedObject = null;
+        }
+
+        if (uiManager != null)
+        {
+            uiManager.HideInspector();
         }
     }
 }
