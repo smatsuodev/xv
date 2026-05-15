@@ -85,6 +85,11 @@ public class SelectionManager : MonoBehaviour
 
         if (keyboard != null && (keyboard.deleteKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame))
         {
+            if (uiManager != null && uiManager.IsTyping)
+            {
+                return;
+            }
+            
             if (selectedObject != null)
             {
                 Destroy(selectedObject.gameObject);

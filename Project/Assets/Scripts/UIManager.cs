@@ -91,4 +91,17 @@ public class UIManager : MonoBehaviour
             Debug.Log($"オブジェクト名が {evt.newValue} に変更されました");
         }
     }
+
+    public bool IsTyping
+    {
+        get
+        {
+            // UIパネルが存在し、かつ現在のフォーカス（カーソル）がこのテキストフィールドにあるなら true
+            if (nameTextField != null && nameTextField.panel != null)
+            {
+                return nameTextField.panel.focusController.focusedElement == nameTextField;
+            }
+            return false;
+        }
+    }
 }
