@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class SelectionManager : MonoBehaviour
 {
@@ -7,9 +8,14 @@ public class SelectionManager : MonoBehaviour
     [SerializeField] private LayerMask selectableLayer;
     [SerializeField] private float dragHeight; // ドラッグ中の浮かせる高さ
 
+    // UIManagerへの参照 ---
+    [SerializeField] private UIManager uiManager;
+
     private Selectable selectedObject;
     private float dragDepth;
     private Vector3 offset;
+
+    private bool isDragging = false; // ドラッグ中かどうかを判定するフラグ
 
     private void Awake()
     {
@@ -24,6 +30,14 @@ public class SelectionManager : MonoBehaviour
         // --- クリックで選択 ---
         if (mouse.leftButton.wasPressedThisFrame)
         {
+            // 【追加】マウスカーソルがUIの上にあるかどうかを判定
+            // EventSystem.current が存在し、かつ UI上にポインターがある場合は、処理を中断する
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
+                Debug.Log("UIをクリックしたので3D判定をスキップします");
+                return;
+            }
+
             Debug.Log("start raycast");
             Ray ray = mainCamera.ScreenPointToRay(mouse.position.value);
 
@@ -38,6 +52,8 @@ public class SelectionManager : MonoBehaviour
                     dragDepth = mainCamera.WorldToScreenPoint(selectable.transform.position).z;
                     Vector3 worldMouse = GetMouseWorldPosition();
                     offset = selectable.transform.position - worldMouse;
+
+                    isDragging = true;
                 }
             }
             else
@@ -48,7 +64,7 @@ public class SelectionManager : MonoBehaviour
         }
 
         // --- ドラッグで移動 ---
-        if (mouse.leftButton.isPressed && selectedObject != null)
+        if (mouse.leftButton.isPressed && selectedObject != null && isDragging)
         {
             Vector3 targetPos = GetMouseWorldPosition() + offset;
             targetPos.y += dragHeight;
@@ -58,18 +74,32 @@ public class SelectionManager : MonoBehaviour
         }
 
         // --- ドロップ ---
-        if (mouse.leftButton.wasReleasedThisFrame && selectedObject != null)
+        if (mouse.leftButton.wasReleasedThisFrame)
         {
-            selectedObject.OnDropped();
+            if (selectedObject != null && isDragging)
+            {
+                selectedObject.OnDropped();            
+            }
+            isDragging = false;
         }
 
         if (keyboard != null && (keyboard.deleteKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame))
         {
+            if (uiManager != null && uiManager.IsTyping)
+            {
+                return;
+            }
+            
             if (selectedObject != null)
             {
                 Destroy(selectedObject.gameObject);
                 selectedObject = null;
                 Debug.Log("選択中のオブジェクトを削除しました");
+            }
+
+            if (uiManager != null)
+            {
+                uiManager.HideInspector();
             }
         }
     }
@@ -89,6 +119,11 @@ public class SelectionManager : MonoBehaviour
 
         selectedObject = obj;
         selectedObject.OnSelected();
+
+        if (uiManager != null)
+        {
+            uiManager.ShowInspector(selectedObject.gameObject);
+        }
     }
 
     private void Deselect()
@@ -97,6 +132,11 @@ public class SelectionManager : MonoBehaviour
         {
             selectedObject.OnDeselected();
             selectedObject = null;
+        }
+
+        if (uiManager != null)
+        {
+            uiManager.HideInspector();
         }
     }
 }

@@ -32,6 +32,9 @@ public class CameraController : MonoBehaviour
     [Tooltip("ターゲットからのカメラのオフセット位置")]
     public Vector3 thirdPersonOffset = new Vector3(0f, 2f, -5f);
     
+    [Header("UI Reference")]
+    [SerializeField] private UIManager uiManager;
+
     private float pitch = 0f;
     private float yaw = 0f;
 
@@ -59,6 +62,11 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
+        if (uiManager != null && uiManager.IsTyping)
+        {
+            return;
+        }
+        
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
